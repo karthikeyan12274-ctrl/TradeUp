@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Desktop / Electron Meta -->
+  <meta name="application-name" content="TradeUp B2B" />
+  <meta name="theme-color" content="#0B111E" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: https:; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:;" />
+  <title>TradeUp — Enterprise B2B Cross-Border Marketplace, Payments & Freight Tracking</title>
+  <meta name="description" content="TradeUp is the global B2B procurement platform with verified manufacturers, milestone escrow payments (Net 30/60, L/C), tiered volume discounts, and live maritime GPS container tracking." />
+  <meta name="keywords" content="B2B marketplace, wholesale, cross-border trade, letter of credit, escrow, freight tracking, maritime GPS, RFQ, container tracking" />
+  <meta property="og:title" content="TradeUp — Enterprise B2B Wholesale & Supply Chain Platform" />
+  <meta property="og:description" content="Direct manufacturer sourcing, tiered volume pricing, dual-custody escrow payments, and live ocean vessel tracking." />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts & Leaflet Map Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <!-- TradeUp Design System -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- TradeUp Desktop Shell -->
+  <link rel="stylesheet" href="css/desktop.css" />
+</head>
+<body>
+
+  <!-- Top Global Notice Bar -->
+  <div class="top-notice-bar">
+    <div class="container notice-content">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="notice-pill">
+          <i data-lucide="shield-check" style="width: 14px;"></i> Trade Assurance Active
+        </span>
+        <span>All cross-border B2B transactions protected up to $1,500,000 USD via dual-custody escrow</span>
+      </div>
+
+      <div class="top-controls">
+        <div class="currency-select-wrapper">
+          <label for="currencySelect" style="font-size: 0.775rem;">Currency:</label>
+          <select id="currencySelect" class="custom-select" aria-label="Select Trading Currency">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CNY">CNY (¥)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem;">
+          <i data-lucide="globe" style="width: 14px;"></i>
+          <span>Global (English)</span>
+        </div>
+
+        <a href="#trackingSection" style="color: var(--accent-blue-light); font-size: 0.8rem; font-weight: 600;">
+          <i data-lucide="ship" style="width: 13px; display: inline-block; vertical-align: middle;"></i> Live Freight Radar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="brand-logo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <div class="logo-icon">
+          <i data-lucide="boxes"></i>
+        </div>
+        <div class="brand-text">
+          Trade<span>Up</span>
+          <span class="brand-badge">ENTERPRISE B2B</span>
+        </div>
+      </div>
+
+      <!-- Global B2B Search Bar -->
+      <form id="globalSearchForm" class="search-form" role="search">
+        <select id="searchCategorySelect" class="category-dropdown" aria-label="Filter Category">
+          <option value="all">All B2B Categories</option>
+        </select>
+        <input 
+          type="text" 
+          id="globalSearchInput" 
+          class="search-input" 
+          placeholder="Search by product name, manufacturer, HS code, or spec..." 
+          aria-label="Search wholesale products"
+        />
+        <button type="submit" class="search-submit" aria-label="Submit search">
+          <i data-lucide="search" style="width: 18px;"></i>
+        </button>
+      </form>
+
+      <!-- Nav Quick Actions -->
+      <div class="nav-actions">
+        <button class="btn btn-glass btn-sm" onclick="app.openRfqModal()">
+          <i data-lucide="file-text"></i> Post RFQ
+        </button>
+
+        <a href="#trackingSection" class="nav-btn-action" title="Live Vessel & Container Tracking">
+          <i data-lucide="map-pin"></i>
+          <span>Tracking</span>
+        </a>
+
+        <a href="#paymentsSection" class="nav-btn-action" title="B2B Payment & Escrow Guarantee">
+          <i data-lucide="shield"></i>
+          <span>Payments</span>
+        </a>
+
+        <div class="nav-btn-action" onclick="app.showToast('Inquiry / RFQ drawer opened', 'info')" title="Active Inquiries">
+          <i data-lucide="shopping-bag"></i>
+          <span id="cartBadgeCount" class="badge-count">0</span>
+          <span>Inquiries</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Horizontal Category Subnav -->
+  <nav class="subnav">
+    <div class="container">
+      <ul id="categorySubnav" class="subnav-list">
+        <!-- Rendered dynamically by js/app.js -->
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="section-badge emerald">
+          <i data-lucide="check-circle"></i> ISO 9001 & CE Certified Global Supply Chains
+        </div>
+        <h1 class="hero-title">
+          Direct Manufacturer <br />
+          <span class="gradient-text">Wholesale Procurement</span> <br />
+          with Escrow Protection
+        </h1>
+        <p class="hero-description">
+          TradeUp powers cross-border wholesale sourcing for enterprise distributors and manufacturers. Benefit from transparent tiered volume pricing, pre-shipment quality audits, Net 30/60 day terms, and real-time live GPS maritime freight tracking.
+        </p>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+          <a href="#productCatalogSection" class="btn btn-primary btn-lg">
+            <i data-lucide="search"></i> Browse Wholesale Catalog
+          </a>
+          <button class="btn btn-emerald btn-lg" onclick="app.openRfqModal()">
+            <i data-lucide="file-plus"></i> Request Bulk Quotation (RFQ)
+          </button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <h3>$4.8B+</h3>
+            <p>Annual Gross Trade Volume</p>
+          </div>
+          <div class="stat-item">
+            <h3>45,000+</h3>
+            <p>Verified Factory Suppliers</p>
+          </div>
+          <div class="stat-item">
+            <h3>120+</h3>
+            <p>Countries with Active Ports</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Interactive Escrow & Trade Assurance Card -->
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="trust-badge-large">
+            <div class="shield-icon">
+              <i data-lucide="shield-check" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+              <div class="trust-title">Trade Assurance Guarantee</div>
+              <div class="trust-subtitle">Dual-Custody Milestone Escrow</div>
+            </div>
+          </div>
+          <span class="section-badge" style="margin-bottom: 0;">100% Protected</span>
+        </div>
+
+        <div class="escrow-flow-mini">
+          <div class="flow-step completed">
+            <div class="step-num">1</div>
+            <div class="step-info">
+              <h4>Purchase Order & 30% Down Payment</h4>
+              <p>Escrow locks deposit in virtual IBAN until factory initiates verified batch production.</p>
+            </div>
+          </div>
+
+          <div class="flow-step completed">
+            <div class="step-num">2</div>
+            <div class="step-info">
+              <h4>Pre-Shipment Inspection (SGS / BV) & 40%</h4>
+              <p>Released only upon upload of third-party certified quality & container packing report.</p>
+            </div>
+          </div>
+
+          <div class="flow-step">
+            <div class="step-num">3</div>
+            <div class="step-info">
+              <h4>Port Berth & Bill of Lading (B/L) Receipt (30%)</h4>
+              <p>Final settlement released once cargo is cleared through destination customs port.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: rgba(16, 185, 129, 0.08); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 12px; display: flex; align-items: center; justify-content: space-between;">
+          <div style="font-size: 0.8rem; color: var(--accent-emerald-light);">
+            <i data-lucide="lock" style="width: 13px; display: inline-block; vertical-align: middle;"></i> Euler Hermes Insured Working Capital
+          </div>
+          <a href="#paymentsSection" style="font-size: 0.8rem; font-weight: 700; color: #fff; text-decoration: underline;">Learn More</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Expanded B2B Categories Hub -->
+  <section class="categories-section" id="categoriesSection">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">8 Core Industry Sectors</span>
+          <h2 class="section-title">Wholesale Industry Categories</h2>
+          <p class="section-subtitle">
+            Explore verified factory-direct industrial manufacturing, electronic components, raw chemical materials, and clean energy storage.
+          </p>
+        </div>
+        <a href="#productCatalogSection" class="btn btn-secondary">
+          <i data-lucide="arrow-down-right"></i> View Full Catalog
+        </a>
+      </div>
+
+      <div id="categoriesGrid" class="category-grid">
+        <!-- Rendered dynamically by js/app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Global Maritime & Freight Tracking Map -->
+  <section class="tracking-section" id="trackingSection">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-badge emerald">
+            <i data-lucide="radar"></i> Live Satellite Telemetry
+          </span>
+          <h2 class="section-title">Live Global Maritime & Freight Tracking</h2>
+          <p class="section-subtitle">
+            Track active container vessels in real-time across global trade lanes. Monitor vessel coordinates, knot speed, cold-chain reefer temperatures, and port milestone clearances.
+          </p>
+        </div>
+        <div class="live-indicator">
+          <span class="pulse-dot"></span> AIS Satellite Feed Active (Live 2026)
+        </div>
+      </div>
+
+      <div class="tracking-dashboard">
+        <!-- Dashboard Toolbar -->
+        <div class="dashboard-toolbar">
+          <div class="shipment-selector">
+            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">ACTIVE SHIPMENTS:</span>
+            <div class="shipment-tabs">
+              <button class="shipment-tab active" data-shipment="TRD-882910-US">
+                Pacific Titan (Shenzhen ➔ Los Angeles)
+              </button>
+              <button class="shipment-tab" data-shipment="TRD-441029-EU">
+                Nordic Star (Shanghai ➔ Rotterdam)
+              </button>
+              <button class="shipment-tab" data-shipment="TRD-993201-IN">
+                Indus Express (Hamburg ➔ Mumbai)
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-glass btn-sm" onclick="app.centerMapOnVessel()">
+              <i data-lucide="locate-fixed"></i> Center Vessel
+            </button>
+          </div>
+        </div>
+
+        <!-- Map & Telemetry Grid -->
+        <div class="map-layout-grid">
+          <!-- Leaflet Map Container -->
+          <div id="freightMap" role="region" aria-label="Interactive Freight Map"></div>
+
+          <!-- Shipment Telemetry Sidebar -->
+          <div id="shipmentSidebar" class="shipment-sidebar">
+            <!-- Rendered dynamically by js/app.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wholesale Product Catalog with Tiered Volume Calculator -->
+  <section class="products-section" id="productCatalogSection">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">Direct Factory Sourcing</span>
+          <h2 class="section-title">Featured Wholesale Catalog</h2>
+          <p class="section-subtitle">
+            Transparent multi-tier volume discounts, guaranteed lead times, and verified factory compliance certificates.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-category="all">All Products</button>
+          <button class="filter-pill" data-category="machinery">Machinery & Robotics</button>
+          <button class="filter-pill" data-category="electronics">Electronics & ICs</button>
+          <button class="filter-pill" data-category="cleanenergy">Clean Energy & BESS</button>
+          <button class="filter-pill" data-category="packaging">Packaging & Printing</button>
+          <button class="filter-pill" data-category="chemicals">Raw Chemicals</button>
+          <button class="filter-pill" data-category="medical">Medical Equipment</button>
+        </div>
+
+        <div style="font-size: 0.8rem; color: var(--text-muted);">
+          Prices update dynamically based on MOQ tiers
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="productGrid" class="product-grid">
+        <!-- Rendered dynamically by js/app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B Payments & Escrow Suite -->
+  <section class="payments-section" id="paymentsSection">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-badge emerald">Enterprise Financial Infrastructure</span>
+          <h2 class="section-title">B2B Settlement & Payment Mechanisms</h2>
+          <p class="section-subtitle">
+            Flexible commercial terms designed for international trade: Letter of Credit (L/C), Net 30/60 corporate credit, milestone escrow, and automated SWIFT wire reconciliation.
+          </p>
+        </div>
+      </div>
+
+      <div id="paymentMethodsContainer" class="payment-methods-grid">
+        <!-- Rendered dynamically by js/app.js -->
+      </div>
+
+      <!-- Trade Assurance Highlights Banner -->
+      <div style="background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(16,185,129,0.12)); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-xl); padding: 36px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; align-items: center;">
+        <div>
+          <span class="section-badge emerald">Risk Mitigation</span>
+          <h3 style="font-family: var(--font-heading); font-size: 1.6rem; color: #fff; margin-bottom: 10px;">
+            TradeUp Escrow Custody Protection
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+            Never wire uncollateralized funds directly to overseas factories. With TradeUp Escrow, your payment is held securely in tier-1 bank custody accounts (Standard Chartered & HSBC) until pre-shipment container inspection reports are independently verified.
+          </p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; justify-content: center;">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #fff;">
+            <i data-lucide="check-circle" style="color: var(--accent-emerald);"></i> 100% On-Time Vessel Dispatch Guarantee
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #fff;">
+            <i data-lucide="check-circle" style="color: var(--accent-emerald);"></i> SGS / TÜV Pre-Shipment Inspection Compliance
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #fff;">
+            <i data-lucide="check-circle" style="color: var(--accent-emerald);"></i> Instant Digital Proforma (P/I) with Virtual IBAN
+          </div>
+          <button class="btn btn-emerald" onclick="app.openRfqModal()" style="margin-top: 6px;">
+            <i data-lucide="file-check"></i> Request Pre-Approved Credit Line
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Verified Suppliers Trust Section -->
+  <section style="padding: 60px 0; border-top: 1px solid var(--border-subtle); background: rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="section-header" style="text-align: center; justify-content: center; flex-direction: column;">
+        <span class="section-badge amber">Procurement Executive Testimonials</span>
+        <h2 class="section-title">Trusted by Global Supply Chain Leaders</h2>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 28px; position: relative;">
+          <div style="font-size: 1.8rem; color: var(--accent-blue); margin-bottom: 12px; font-family: serif;">“</div>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 20px;">
+            TradeUp’s milestone escrow and live maritime GPS tracking eliminated 95% of our supply chain uncertainty. When importing $800k of CNC equipment, knowing the funds only release upon SGS inspection is indispensable.
+          </p>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="Marcus Vance" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue);" />
+            <div>
+              <div style="font-weight: 700; color: #fff;">Marcus Vance</div>
+              <div style="font-size: 0.775rem; color: var(--text-muted);">VP of Global Sourcing, Nordic Industrials Group (Oslo)</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 28px; position: relative;">
+          <div style="font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 12px; font-family: serif;">“</div>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 20px;">
+            The tiered pricing calculator with instant CIF ocean freight estimation cuts weeks of email negotiations into 2 minutes. We now manage all our multi-container packaging imports entirely through TradeUp.
+          </p>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Elena Rostova" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-emerald);" />
+            <div>
+              <div style="font-weight: 700; color: #fff;">Elena Rostova</div>
+              <div style="font-size: 0.775rem; color: var(--text-muted);">Director of Procurement, GreenBio Packaging (Berlin)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-logo" style="margin-bottom: 16px;">
+            <div class="logo-icon">
+              <i data-lucide="boxes"></i>
+            </div>
+            <div class="brand-text">
+              Trade<span>Up</span>
+            </div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+            The enterprise B2B wholesale platform linking verified global manufacturers with commercial distributors. Protected by Trade Assurance, live maritime telemetry, and automated Proforma escrow.
+          </p>
+          <div style="display: flex; gap: 10px;">
+            <span class="tag-badge verified">ISO 27001 Certified</span>
+            <span class="tag-badge">UCP 600 Compliant</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>B2B Sourcing</h4>
+          <ul>
+            <li><a href="#productCatalogSection">Industrial Machinery</a></li>
+            <li><a href="#productCatalogSection">Electronics & ICs</a></li>
+            <li><a href="#productCatalogSection">Clean Energy Storage</a></li>
+            <li><a href="#productCatalogSection">Sustainable Packaging</a></li>
+            <li><a href="#productCatalogSection">Raw Chemicals & Polymers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Trade Services</h4>
+          <ul>
+            <li><a href="#trackingSection">Live Vessel AIS Radar</a></li>
+            <li><a href="#paymentsSection">Trade Assurance Escrow</a></li>
+            <li><a href="#paymentsSection">Net 30 / Net 60 Terms</a></li>
+            <li><a href="#paymentsSection">Letter of Credit (L/C)</a></li>
+            <li><a href="#productCatalogSection" onclick="app.openRfqModal()">Post Custom RFQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Incoterms & Freight</h4>
+          <ul>
+            <li><a href="#">FOB (Free on Board)</a></li>
+            <li><a href="#">CIF (Cost, Insurance, Freight)</a></li>
+            <li><a href="#">DDP (Delivered Duty Paid)</a></li>
+            <li><a href="#">Customs Clearance Guide</a></li>
+            <li><a href="#">Bill of Lading Standards</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Corporate</h4>
+          <ul>
+            <li><a href="#">Factory Audit Standards</a></li>
+            <li><a href="#">SGS Pre-Shipment Rules</a></li>
+            <li><a href="#">Euler Hermes Syndicate</a></li>
+            <li><a href="#">API & ERP Integration</a></li>
+            <li><a href="#">Procurement Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 TradeUp Global Technologies Inc. All rights reserved. Registered with International Chamber of Commerce (ICC).
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of B2B Trade</a>
+          <a href="#">Escrow Custody Agreement</a>
+          <a href="#">Security & Compliance</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: Technical Specifications Quick View -->
+  <div id="quickViewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickViewModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div id="quickViewModalTitle" class="modal-title">Product Technical Dossier & Certificates</div>
+        <button class="modal-close" onclick="app.closeQuickView()" aria-label="Close modal">
+          <i data-lucide="x" style="width: 20px;"></i>
+        </button>
+      </div>
+      <div id="quickViewContent" class="modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Bulk Order Requisition & Proforma Generator -->
+  <div id="orderModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-box" style="max-width: 960px;">
+      <div class="modal-header">
+        <div id="orderModalTitle" class="modal-title">B2B Order Requisition</div>
+        <button class="modal-close" onclick="app.closeOrderModal()" aria-label="Close modal">
+          <i data-lucide="x" style="width: 20px;"></i>
+        </button>
+      </div>
+      <div id="orderModalBody" class="modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Request for Quotation (RFQ) Builder -->
+  <div id="rfqModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rfqModalTitle">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <div id="rfqModalTitle" class="modal-title">Submit Global Request for Quotation (RFQ)</div>
+        <button class="modal-close" onclick="app.closeRfqModal()" aria-label="Close modal">
+          <i data-lucide="x" style="width: 20px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.submitRfq(event)">
+          <div class="form-group">
+            <label class="form-label" for="rfqProductTitle">Product Name / Commodity Description *</label>
+            <input type="text" id="rfqProductTitle" class="form-control" placeholder="e.g. 500kW Industrial Battery Rack, 100k Corrugated Cartons..." required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="rfqQuantity">Required Quantity (Units/Pcs/Tons) *</label>
+              <input type="number" id="rfqQuantity" class="form-control" placeholder="e.g. 5000" min="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rfqTargetPrice">Target Unit Price (USD, optional)</label>
+              <input type="number" id="rfqTargetPrice" class="form-control" placeholder="e.g. 18.50" step="0.01" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="rfqIncoterm">Preferred Incoterm *</label>
+              <select id="rfqIncoterm" class="form-control" required>
+                <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+                <option value="FOB">FOB (Free on Board)</option>
+                <option value="DDP">DDP (Delivered Duty Paid)</option>
+                <option value="EXW">EXW (Factory Pick-up)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rfqDestinationPort">Destination Discharge Port *</label>
+              <input type="text" id="rfqDestinationPort" class="form-control" placeholder="e.g. Port of Los Angeles, Rotterdam, Hamburg, JNPT..." required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rfqSpecs">Custom Technical Specs / Tolerance / Certifications</label>
+            <textarea id="rfqSpecs" class="form-control" rows="3" placeholder="Specify tolerance limits (±mm), CE/UL compliance, custom branding, or packaging requirements..."></textarea>
+          </div>
+
+          <div style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 12px; margin-bottom: 20px; font-size: 0.8rem; color: var(--accent-emerald-light);">
+            <i data-lucide="shield-check" style="width: 14px; display: inline-block; vertical-align: middle;"></i> 
+            Your RFQ will be distributed to verified Gold Suppliers with certified factory inspection audits.
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button type="button" class="btn btn-secondary" onclick="app.closeRfqModal()">Cancel</button>
+            <button type="submit" class="btn btn-emerald">
+              <i data-lucide="send"></i> Broadcast RFQ to Verified Suppliers
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Desktop Integration (loaded last; no-op when running in browser) -->
+  <script src="js/desktop.js"></script>
+</body>
+</html>

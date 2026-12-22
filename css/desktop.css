@@ -1,0 +1,397 @@
+/* ==========================================================================
+   TradeUp Desktop — Electron Native Shell Styles
+   Appended to the core design system for native desktop presentation.
+   ========================================================================== */
+
+/* ─── Electron Detection ───────────────────────────────────────────────── */
+/* Applied only when running inside Electron (body gets .is-electron class) */
+
+/* ─── Custom Title Bar (Windows / Linux) ──────────────────────────────── */
+.titlebar {
+  display: none; /* Hidden in browser; shown in Electron via JS */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: #060911;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 9999;
+  -webkit-app-region: drag; /* Make it draggable */
+  user-select: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 0;
+}
+
+.is-electron .titlebar {
+  display: flex;
+}
+
+/* Shift content down when custom titlebar is shown (Windows / Linux) */
+.is-electron.platform-win32 .top-notice-bar,
+.is-electron.platform-linux .top-notice-bar {
+  margin-top: 40px;
+}
+
+.titlebar-app-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-family: var(--font-heading);
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.titlebar-icon {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #2563eb, #10b981);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+/* Window control buttons (Win style) */
+.titlebar-controls {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-btn {
+  width: 46px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  font-size: 0.85rem;
+}
+
+.titlebar-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.titlebar-btn.close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+/* ─── Desktop Sidebar Navigation ──────────────────────────────────────── */
+/* Replaces top navigation on desktop with a persistent left sidebar */
+
+.desktop-sidebar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  background: #080d1a;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 900;
+  flex-direction: column;
+  padding: 16px 0;
+  overflow: hidden;
+}
+
+.is-electron .desktop-sidebar {
+  display: flex;
+}
+
+/* Push main content right when sidebar is visible */
+.is-electron .top-notice-bar,
+.is-electron .navbar,
+.is-electron .subnav,
+.is-electron .hero,
+.is-electron section,
+.is-electron footer {
+  margin-left: 220px;
+}
+
+.is-electron.platform-win32 .top-notice-bar,
+.is-electron.platform-linux .top-notice-bar {
+  margin-top: 40px; /* titlebar height */
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 8px;
+}
+
+.sidebar-logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #2563eb, #10b981);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-text {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.sidebar-brand-text span {
+  color: var(--accent-emerald);
+}
+
+.sidebar-section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  padding: 12px 20px 6px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.15s ease;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+}
+
+.sidebar-nav-item:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+  border-left-color: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-nav-item.active {
+  color: var(--accent-blue-light);
+  background: rgba(59, 130, 246, 0.1);
+  border-left-color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.sidebar-nav-item.rfq-action {
+  color: var(--accent-emerald-light);
+  margin: 4px 16px;
+  padding: 10px 14px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-md);
+  border-left: none;
+}
+
+.sidebar-nav-item.rfq-action:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-left: none;
+}
+
+.sidebar-nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.sidebar-live-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-emerald-light);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.sidebar-badge {
+  margin-left: auto;
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  margin: 8px 0;
+}
+
+/* Sidebar Bottom Account Section */
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 16px;
+}
+
+.sidebar-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sidebar-user-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* ─── Desktop Notification Toast override ─────────────────────────────── */
+.is-electron .toast-container {
+  bottom: 24px;
+  right: 24px;
+}
+
+/* ─── Keyboard Shortcut Hints in Product Cards ────────────────────────── */
+.is-electron .product-card .product-card-footer::after {
+  content: '';
+  /* Electron-mode could add shortcut hints if needed */
+}
+
+/* ─── Desktop Quick Action Toolbar (below sidebar brand) ──────────────── */
+.desktop-quick-bar {
+  display: none;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.is-electron .desktop-quick-bar {
+  display: flex;
+}
+
+.quick-search-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 6px 12px;
+  gap: 8px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.15s ease;
+}
+
+.quick-search-box:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent-blue);
+}
+
+.quick-search-box span {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.quick-search-box kbd {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text-muted);
+}
+
+/* ─── Native File Save Button (Desktop) ──────────────────────────────── */
+.btn-native-save {
+  display: none;
+}
+
+.is-electron .btn-native-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--accent-blue-light);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.is-electron .btn-native-save:hover {
+  background: rgba(37, 99, 235, 0.28);
+}
+
+/* ─── Responsive: Hide sidebar on narrow screens ─────────────────────── */
+@media (max-width: 900px) {
+  .desktop-sidebar { display: none !important; }
+  .is-electron .top-notice-bar,
+  .is-electron .navbar,
+  .is-electron .subnav,
+  .is-electron .hero,
+  .is-electron section,
+  .is-electron footer {
+    margin-left: 0;
+  }
+}
